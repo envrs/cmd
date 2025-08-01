@@ -1,0 +1,56 @@
+---
+import { baseData } from "@/data/siteData";
+
+// fonts
+import "@fontsource/dm-mono";
+import "@fontsource-variable/dm-sans";
+import Lines from "@/components/ui/Lines.astro";
+import Nav from "@/components/Nav.astro";
+import Footer from "@/components/Footer.astro";
+import BaseHead from "./BaseHead.astro";
+
+const { title = baseData.title, description = baseData.description } =
+  Astro.props;
+---
+
+<html lang="en">
+  <BaseHead title={title} description={description} />
+  <body class="bg-bkg text-white leading-[1.35]">
+    <div class="max-w-[2200px] mx-auto relative min-h-screen overflow-hidden">
+      <Lines />
+      <div class="grid gap-8 grid-rows-[auto_1fr_auto] min-h-screen">
+        <Nav />
+        <main class="grid gap-12 md:gap-20 items-start content-start">
+          <slot />
+        </main>
+        <Footer />
+      </div>
+    </div>
+    <style is:global>
+      :root {
+        color-scheme: dark;
+      }
+      * {
+        scrollbar-gutter: stable;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html:focus-within {
+          scroll-behavior: auto;
+        }
+
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+          scroll-behavior: auto !important;
+        }
+      }
+      mark {
+        background-color: #7eb1fd;
+        color: #111111;
+      }
+    </style>
+  </body>
+</html>

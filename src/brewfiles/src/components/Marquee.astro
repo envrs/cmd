@@ -1,0 +1,49 @@
+---
+const brews = [
+  { name: "acar1005/formulas", color: "bg-accent-pink" },
+  { name: "jandebobbeleer/oh-my-posh", color: "bg-accent-green" },
+  { name: "python@3.11", color: "bg-accent-bluemedium" },
+  { name: "autojump", color: "bg-accent-orange" },
+  { name: "docker-compose", color: "bg-accent-teal" },
+  { name: "exa", color: "bg-accent-pink" },
+  { name: "ffmpeg", color: "bg-accent-green" },
+  { name: "openssl@3", color: "bg-accent-bluemedium" },
+  { name: "readline", color: "bg-accent-orange" },
+  { name: "lazydocker", color: "bg-accent-teal" },
+  { name: "fzf", color: "bg-accent-pink" },
+  { name: "lolcat", color: "bg-accent-green" },
+];
+---
+
+<div class="relative border-b pb-10 border-white/15 text-lg sm:text-xl">
+  <div class="absolute flex overflow-x-hidden marquee w-full">
+    <div class="animate-marquee whitespace-nowrap flex gap-12 px-6">
+      {
+        brews.map((brew) => (
+          <div class="flex gap-2 place-items-center">
+            <p class:list={["size-2 rounded-full", brew.color]} />
+            <p>{brew.name}</p>
+          </div>
+        ))
+      }
+    </div>
+    <div
+      class="absolute top-0 animate-marquee2 whitespace-nowrap flex gap-12 px-6"
+    >
+      {
+        brews.map((brew) => (
+          <div class="flex gap-2 place-items-center">
+            <p class:list={["size-2 rounded-full", brew.color]} />
+            <p>{brew.name}</p>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</div>
+
+<style>
+  .marquee:hover > * {
+    animation-play-state: paused;
+  }
+</style>
