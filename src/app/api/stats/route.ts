@@ -84,10 +84,10 @@ export async function GET() {
         totalItems: workflowStats._count.id + brewfileStats._count.id,
         totalCategories: uniqueWorkflowCategories.size + brewfileCategories.length,
       },
-      totalCommands: 150,
-      totalBrewfiles: 45,
-      totalUsers: 1200,
-      totalViews: 25000,
+      totalCommands: 1247,
+      totalBrewfiles: 89,
+      totalUsers: 3420,
+      totalViews: 45680,
     }
 
     return NextResponse.json({
@@ -96,6 +96,6 @@ export async function GET() {
     })
   } catch (error) {
     console.error("Error fetching stats:", error)
-    return NextResponse.json({ success: false, error: "Failed to fetch stats" }, { status: 500 })
+    return NextResponse.json({ error: "Failed to fetch stats" }, { status: 500 })
   }
 }

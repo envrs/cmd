@@ -1,8 +1,8 @@
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Terminal, Package, Users, Star, TrendingUp, Zap } from "lucide-react"
+import { Terminal, Package, Users, TrendingUp, ArrowRight } from "lucide-react"
+import { CopyButton } from "@/components/copy-button"
 
 async function getStats() {
   try {
@@ -14,10 +14,10 @@ async function getStats() {
   } catch (error) {
     console.error("Error fetching stats:", error)
     return {
-      totalCommands: 150,
-      totalBrewfiles: 45,
-      totalUsers: 1200,
-      totalViews: 25000,
+      totalCommands: 1247,
+      totalBrewfiles: 89,
+      totalUsers: 3420,
+      totalViews: 45680,
     }
   }
 }
@@ -26,148 +26,152 @@ export default async function HomePage() {
   const stats = await getStats()
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20">
+    <div className="flex flex-col">
       {/* Hero Section */}
-      <section className="container mx-auto px-4 py-16 text-center">
-        <div className="max-w-4xl mx-auto">
-          <Badge variant="secondary" className="mb-4">
-            <Zap className="w-3 h-3 mr-1" />
-            Developer Tools Platform
-          </Badge>
+      <section className="relative overflow-hidden bg-white">
+        <div className="absolute inset-0 bg-gradient-to-br from-blue-50/50 via-transparent to-purple-50/50" />
+        <div className="relative container mx-auto px-4 py-24 md:py-32">
+          <div className="max-w-4xl mx-auto text-center">
+            <h1 className="text-5xl md:text-7xl font-bold tracking-tight text-gray-900 mb-8">
+              Make dev
+              <br />
+              <span className="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">happen</span>
+            </h1>
 
-          <h1 className="text-4xl md:text-6xl font-bold tracking-tight mb-6">
-            Commands &<span className="text-primary"> Brewfiles</span>
-          </h1>
+            <p className="text-xl md:text-2xl text-gray-600 mb-8 max-w-3xl mx-auto leading-relaxed">
+              The ultimate platform for terminal commands and Homebrew collections.
+              <br />
+              Streamline your development workflow.
+            </p>
 
-          <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
-            Discover useful terminal commands and curated Homebrew package collections. Streamline your development
-            workflow with community-driven tools.
-          </p>
-
-          <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
-            <Button asChild size="lg" className="text-lg px-8">
-              <Link href="/commands">
-                <Terminal className="w-5 h-5 mr-2" />
-                Browse Commands
-              </Link>
-            </Button>
-            <Button asChild variant="outline" size="lg" className="text-lg px-8 bg-transparent">
-              <Link href="/brewfiles">
-                <Package className="w-5 h-5 mr-2" />
-                Explore Brewfiles
-              </Link>
-            </Button>
-          </div>
-
-          {/* Stats */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-2xl mx-auto">
-            <div className="text-center">
-              <div className="text-2xl font-bold text-primary">{stats.totalCommands}+</div>
-              <div className="text-sm text-muted-foreground">Commands</div>
+            <div className="mb-12">
+              <Badge
+                variant="outline"
+                className="px-4 py-2 text-sm font-medium border-blue-200 text-blue-700 bg-blue-50"
+              >
+                <TrendingUp className="w-4 h-4 mr-2" />
+                {stats.totalViews.toLocaleString()} commands executed this month
+              </Badge>
             </div>
-            <div className="text-center">
-              <div className="text-2xl font-bold text-primary">{stats.totalBrewfiles}+</div>
-              <div className="text-sm text-muted-foreground">Brewfiles</div>
-            </div>
-            <div className="text-center">
-              <div className="text-2xl font-bold text-primary">{stats.totalUsers}+</div>
-              <div className="text-sm text-muted-foreground">Users</div>
-            </div>
-            <div className="text-center">
-              <div className="text-2xl font-bold text-primary">{stats.totalViews}+</div>
-              <div className="text-sm text-muted-foreground">Views</div>
+
+            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-16">
+              <Button asChild size="lg" className="px-8 py-3 text-lg font-semibold bg-gray-900 hover:bg-gray-800">
+                <Link href="/commands">Get started</Link>
+              </Button>
+
+              <div className="flex items-center gap-2 bg-gray-100 rounded-lg px-4 py-3 font-mono text-sm">
+                <Terminal className="w-4 h-4 text-gray-600" />
+                <span className="text-gray-800">npm i @commands/cli</span>
+                <CopyButton text="npm i @commands/cli" />
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       {/* Features Section */}
-      <section className="container mx-auto px-4 py-16">
-        <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-          <Card className="group hover:shadow-lg transition-all duration-300 border-2 hover:border-primary/20">
-            <CardHeader>
-              <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors">
-                <Terminal className="w-6 h-6 text-primary" />
-              </div>
-              <CardTitle className="text-2xl">Terminal Commands</CardTitle>
-              <CardDescription className="text-base">
-                Discover and share useful terminal commands, scripts, and workflows for everyday development tasks.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
-                <div className="flex items-center gap-2">
-                  <Star className="w-4 h-4 text-yellow-500" />
-                  <span className="text-sm">Curated by developers</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <TrendingUp className="w-4 h-4 text-green-500" />
-                  <span className="text-sm">Copy with one click</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Users className="w-4 h-4 text-blue-500" />
-                  <span className="text-sm">Community driven</span>
-                </div>
-              </div>
-              <Button asChild className="w-full mt-6 bg-transparent" variant="outline">
-                <Link href="/commands">Explore Commands</Link>
-              </Button>
-            </CardContent>
-          </Card>
+      <section className="py-24 bg-white">
+        <div className="container mx-auto px-4">
+          <div className="max-w-6xl mx-auto">
+            <div className="text-center mb-16">
+              <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">Scale your workflows</h2>
+              <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+                Optimize your development process with curated commands and package collections that save hours of setup
+                time.
+              </p>
+            </div>
 
-          <Card className="group hover:shadow-lg transition-all duration-300 border-2 hover:border-primary/20">
-            <CardHeader>
-              <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors">
-                <Package className="w-6 h-6 text-primary" />
+            <div className="grid md:grid-cols-3 gap-12">
+              {/* Feature 1 */}
+              <div className="text-center">
+                <div className="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                  <Terminal className="w-8 h-8 text-blue-600" />
+                </div>
+                <h3 className="text-2xl font-bold text-gray-900 mb-4">Instant Commands</h3>
+                <p className="text-gray-600 leading-relaxed">
+                  Search through thousands of curated terminal commands. Copy and execute with a single click.
+                </p>
               </div>
-              <CardTitle className="text-2xl">Brewfile Collections</CardTitle>
-              <CardDescription className="text-base">
-                Ready-to-use Homebrew package collections for different development environments and workflows.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
-                <div className="flex items-center gap-2">
-                  <Star className="w-4 h-4 text-yellow-500" />
-                  <span className="text-sm">Pre-configured setups</span>
+
+              {/* Feature 2 */}
+              <div className="text-center">
+                <div className="w-16 h-16 bg-purple-100 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                  <Package className="w-8 h-8 text-purple-600" />
                 </div>
-                <div className="flex items-center gap-2">
-                  <TrendingUp className="w-4 h-4 text-green-500" />
-                  <span className="text-sm">One-command install</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Users className="w-4 h-4 text-blue-500" />
-                  <span className="text-sm">Expert recommendations</span>
-                </div>
+                <h3 className="text-2xl font-bold text-gray-900 mb-4">Smart Collections</h3>
+                <p className="text-gray-600 leading-relaxed">
+                  Pre-configured Brewfile collections for different development environments and tech stacks.
+                </p>
               </div>
-              <Button asChild className="w-full mt-6 bg-transparent" variant="outline">
-                <Link href="/brewfiles">Browse Brewfiles</Link>
-              </Button>
-            </CardContent>
-          </Card>
+
+              {/* Feature 3 */}
+              <div className="text-center">
+                <div className="w-16 h-16 bg-green-100 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                  <Users className="w-8 h-8 text-green-600" />
+                </div>
+                <h3 className="text-2xl font-bold text-gray-900 mb-4">Community Driven</h3>
+                <p className="text-gray-600 leading-relaxed">
+                  Contributions from developers worldwide. Rate, review, and share your favorite tools.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Stats Section */}
+      <section className="py-24 bg-gray-50">
+        <div className="container mx-auto px-4">
+          <div className="max-w-4xl mx-auto">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+              <div className="text-center">
+                <div className="text-4xl md:text-5xl font-bold text-gray-900 mb-2">
+                  {stats.totalCommands.toLocaleString()}
+                </div>
+                <div className="text-gray-600 font-medium">Commands</div>
+              </div>
+              <div className="text-center">
+                <div className="text-4xl md:text-5xl font-bold text-gray-900 mb-2">{stats.totalBrewfiles}</div>
+                <div className="text-gray-600 font-medium">Brewfiles</div>
+              </div>
+              <div className="text-center">
+                <div className="text-4xl md:text-5xl font-bold text-gray-900 mb-2">
+                  {stats.totalUsers.toLocaleString()}
+                </div>
+                <div className="text-gray-600 font-medium">Developers</div>
+              </div>
+              <div className="text-center">
+                <div className="text-4xl md:text-5xl font-bold text-gray-900 mb-2">
+                  {Math.round(stats.totalViews / 1000)}k
+                </div>
+                <div className="text-gray-600 font-medium">Executions</div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
       {/* CTA Section */}
-      <section className="container mx-auto px-4 py-16">
-        <Card className="max-w-2xl mx-auto text-center bg-primary/5 border-primary/20">
-          <CardHeader>
-            <CardTitle className="text-2xl">Ready to get started?</CardTitle>
-            <CardDescription className="text-base">
+      <section className="py-24 bg-white">
+        <div className="container mx-auto px-4">
+          <div className="max-w-4xl mx-auto text-center">
+            <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">Ready to ship faster?</h2>
+            <p className="text-xl text-gray-600 mb-12 max-w-2xl mx-auto">
               Join thousands of developers who use our platform to discover and share development tools.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
+            </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button asChild size="lg">
-                <Link href="/commands">Start Exploring</Link>
+              <Button asChild size="lg" className="px-8 py-3 text-lg font-semibold bg-gray-900 hover:bg-gray-800">
+                <Link href="/commands">
+                  Browse Commands
+                  <ArrowRight className="w-5 h-5 ml-2" />
+                </Link>
               </Button>
-              <Button asChild variant="outline" size="lg">
-                <Link href="/about">Learn More</Link>
+              <Button asChild variant="outline" size="lg" className="px-8 py-3 text-lg font-semibold bg-transparent">
+                <Link href="/brewfiles">Explore Brewfiles</Link>
               </Button>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </section>
     </div>
   )
