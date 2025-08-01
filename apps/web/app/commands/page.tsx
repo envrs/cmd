@@ -77,23 +77,22 @@ export default function CommandsPage({
 
           {/* Main Content */}
           <main className="lg:col-span-3">
-            <Suspense
-              fallback={
-                <div className="space-y-4">
-                  {[...Array(6)].map((_, i) => (
-                    <Card key={i} className="animate-pulse">
-                      <CardContent className="p-6">
-                        <div className="h-4 bg-muted rounded w-3/4 mb-2" />
-                        <div className="h-3 bg-muted rounded w-1/2 mb-4" />
-                        <div className="h-10 bg-muted rounded" />
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              }
-            >
-              <CommandsList search={search} category={category} page={page} />
-            </Suspense>
+            <div className="max-w-6xl mx-auto">
+              <div className="text-center mb-8">
+                <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-4">Terminal Commands</h1>
+                <p className="text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
+                  Discover and share useful terminal commands and workflows
+                </p>
+              </div>
+
+              <div className="mb-8">
+                <SearchBox placeholder="Search commands..." />
+              </div>
+
+              <Suspense fallback={<div>Loading commands...</div>}>
+                <CommandsList search={search} category={category} page={page} />
+              </Suspense>
+            </div>
           </main>
         </div>
       </section>

@@ -1,165 +1,146 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+"use client"
+
+import { useState, useEffect } from "react"
+import Link from "next/link"
+import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { CopyButton } from "@/components/ui/copy-button"
-import { Pagination } from "@/components/ui/pagination"
-import { Eye, Heart, Calendar, User } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { ChevronRight, Copy, Check } from "lucide-react"
 
 interface Command {
   id: string
+  slug: string
   name: string
-  description: string
+  description?: string
   command: string
   tags: string[]
-  category: string
-  author: string
+  category: {
+    name: string
+  }
   views: number
   likes: number
-  createdAt: string
 }
 
-interface CommandsResponse {
-  commands: Command[]
-  total: number
-  page: number
-  limit: number
-  totalPages: number
-}
+export function CommandsList() {
+  const [commands, setCommands] = useState<Command[]>([])
+  const [loading, setLoading] = useState(true)
+  const [copiedId, setCopiedId] = useState<string | null>(null)
 
-async function getCommands(search: string, category: string, page: number): Promise<CommandsResponse> {
-  try {
-    const params = new URLSearchParams({
-      ...(search && { search }),
-      ...(category && { category }),
-      page: page.toString(),
-      limit: "12",
-    })
+  useEffect(() => {
+    fetchCommands()
+  }, [])
 
-    const response = await fetch(
-      `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/api/commands?${params}`,
-      {
-        cache: "revalidate",
-        next: { revalidate: 300 }, // Revalidate every 5 minutes
-      },
-    )
-
-    if (!response.ok) throw new Error("Failed to fetch commands")
-    return await response.json()
-  } catch (error) {
-    console.error("Error fetching commands:", error)
-    return {
-      commands: [],
-      total: 0,
-      page: 1,
-      limit: 12,
-      totalPages: 0,
+  const fetchCommands = async () => {
+    try {
+      const response = await fetch("/api/commands")
+      const data = await response.json()
+      setCommands(data.data || [])
+    } catch (error) {
+      console.error("Failed to fetch commands:", error)
+    } finally {
+      setLoading(false)
     }
   }
-}
 
-export async function CommandsList({
-  search,
-  category,
-  page,
-}: {
-  search: string
-  category: string
-  page: number
-}) {
-  const data = await getCommands(search, category, page)
-
-  if (data.commands.length === 0) {
-    return (
-      <Card>
-        <CardContent className="flex flex-col items-center justify-center py-12">
-          <div className="text-4xl mb-4">🔍</div>
-          <h3 className="text-lg font-semibold mb-2">No commands found</h3>
-          <p className="text-muted-foreground text-center">
-            Try adjusting your search terms or filters to find what you're looking for.
-          </p>
-        </CardContent>
-      </Card>
-    )
+  const copyToClipboard = async (command: string, id: string) => {
+    try {
+      await navigator.clipboard.writeText(command)
+      setCopiedId(id)
+      setTimeout(() => setCopiedId(null), 2000)
+    } catch (err) {
+      console.error("Failed to copy text: ", err)
+    }
   }
 
-  return (
-    <div className="space-y-6">
-      {/* Results header */}
-      <div className="flex items-center justify-between">
-        <p className="text-sm text-muted-foreground">
-          Showing {(page - 1) * data.limit + 1}-{Math.min(page * data.limit, data.total)} of {data.total} commands
-        </p>
-      </div>
-
-      {/* Commands grid */}
-      <div className="grid gap-6">
-        {data.commands.map((command) => (
-          <Card key={command.id} className="group hover:shadow-md transition-all duration-200">
+  if (loading) {
+    return (
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {[...Array(6)].map((_, i) => (
+          <Card key={i} className="animate-pulse">
             <CardHeader>
-              <div className="flex items-start justify-between">
-                <div className="flex-1">
-                  <CardTitle className="text-lg group-hover:text-primary transition-colors">{command.name}</CardTitle>
-                  <CardDescription className="mt-1">{command.description}</CardDescription>
-                </div>
-                <Badge variant="secondary">{command.category}</Badge>
-              </div>
-
-              {/* Tags */}
-              {command.tags.length > 0 && (
-                <div className="flex flex-wrap gap-1 mt-2">
-                  {command.tags.slice(0, 4).map((tag) => (
-                    <Badge key={tag} variant="outline" className="text-xs">
-                      {tag}
-                    </Badge>
-                  ))}
-                  {command.tags.length > 4 && (
-                    <Badge variant="outline" className="text-xs">
-                      +{command.tags.length - 4} more
-                    </Badge>
-                  )}
-                </div>
-              )}
+              <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-3/4"></div>
+              <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded w-1/2"></div>
             </CardHeader>
-
             <CardContent>
-              {/* Command */}
-              <div className="relative bg-muted rounded-lg p-3 mb-4">
-                <code className="text-sm font-mono text-foreground block pr-12">{command.command}</code>
-                <div className="absolute top-2 right-2">
-                  <CopyButton text={command.command} />
-                </div>
-              </div>
-
-              {/* Meta info */}
-              <div className="flex items-center justify-between text-sm text-muted-foreground">
-                <div className="flex items-center gap-4">
-                  <div className="flex items-center gap-1">
-                    <User className="w-3 h-3" />
-                    <span>{command.author}</span>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <Calendar className="w-3 h-3" />
-                    <span>{new Date(command.createdAt).toLocaleDateString()}</span>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center gap-1">
-                    <Eye className="w-3 h-3" />
-                    <span>{command.views}</span>
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <Heart className="w-3 h-3" />
-                    <span>{command.likes}</span>
-                  </div>
-                </div>
+              <div className="h-10 bg-gray-200 dark:bg-gray-700 rounded mb-4"></div>
+              <div className="flex gap-2">
+                <div className="h-6 bg-gray-200 dark:bg-gray-700 rounded w-16"></div>
+                <div className="h-6 bg-gray-200 dark:bg-gray-700 rounded w-20"></div>
               </div>
             </CardContent>
           </Card>
         ))}
       </div>
+    )
+  }
 
-      {/* Pagination */}
-      {data.totalPages > 1 && <Pagination currentPage={page} totalPages={data.totalPages} baseUrl="/commands" />}
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {commands.map((command) => (
+        <Card key={command.id} className="hover:shadow-lg transition-shadow">
+          <CardHeader className="pb-3">
+            <div className="flex items-start justify-between">
+              <div>
+                <h3 className="font-semibold text-lg text-gray-900 dark:text-white">{command.name}</h3>
+                <Badge variant="secondary" className="mt-1">
+                  {command.category.name}
+                </Badge>
+              </div>
+              <div className="flex gap-1">
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => copyToClipboard(command.command, command.id)}
+                  className="h-8 w-8 p-0"
+                >
+                  {copiedId === command.id ? (
+                    <Check className="w-4 h-4 text-green-500" />
+                  ) : (
+                    <Copy className="w-4 h-4" />
+                  )}
+                </Button>
+              </div>
+            </div>
+
+            {command.description && (
+              <p className="text-sm text-gray-600 dark:text-gray-300 mt-2">{command.description}</p>
+            )}
+          </CardHeader>
+
+          <CardContent className="space-y-4">
+            <div className="bg-gray-900 dark:bg-gray-950 rounded-lg p-3">
+              <code className="text-green-400 font-mono text-sm break-all">{command.command}</code>
+            </div>
+
+            <div className="flex flex-wrap gap-1">
+              {command.tags.slice(0, 3).map((tag) => (
+                <Badge key={tag} variant="outline" className="text-xs">
+                  {tag}
+                </Badge>
+              ))}
+              {command.tags.length > 3 && (
+                <Badge variant="outline" className="text-xs">
+                  +{command.tags.length - 3}
+                </Badge>
+              )}
+            </div>
+
+            <div className="flex items-center justify-between pt-2">
+              <div className="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
+                <span>{command.views} views</span>
+                <span>{command.likes} likes</span>
+              </div>
+
+              <Link href={`/commands/${command.slug}`}>
+                <Button size="sm" variant="ghost" className="gap-1">
+                  Details
+                  <ChevronRight className="w-4 h-4" />
+                </Button>
+              </Link>
+            </div>
+          </CardContent>
+        </Card>
+      ))}
     </div>
   )
 }
