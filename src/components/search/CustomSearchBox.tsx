@@ -1,21 +1,39 @@
 "use client"
 
-import { useSearchBox } from "react-instantsearch"
-import { Search } from "lucide-react"
+import { connectSearchBox } from "react-instantsearch-dom"
+import { Input } from "@/components/ui/input"
+import { Search, X } from "lucide-react"
+import { Button } from "@/components/ui/button"
 
-export function CustomSearchBox() {
-  const { query, refine } = useSearchBox()
+interface CustomSearchBoxProps {
+  currentRefinement: string
+  refine: (value: string) => void
+  placeholder?: string
+}
 
+function CustomSearchBox({ currentRefinement, refine, placeholder = "Search commands..." }: CustomSearchBoxProps) {
   return (
     <div className="relative">
-      <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
-      <input
+      <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
+      <Input
         type="text"
-        value={query}
+        placeholder={placeholder}
+        value={currentRefinement}
         onChange={(e) => refine(e.target.value)}
-        placeholder="Search commands..."
-        className="w-full pl-10 pr-4 py-3 text-lg border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+        className="pl-10 pr-10"
       />
+      {currentRefinement && (
+        <Button
+          variant="ghost"
+          size="sm"
+          className="absolute right-1 top-1/2 transform -translate-y-1/2 h-8 w-8 p-0"
+          onClick={() => refine("")}
+        >
+          <X className="h-4 w-4" />
+        </Button>
+      )}
     </div>
   )
 }
+
+export const ConnectedCustomSearchBox = connectSearchBox(CustomSearchBox)

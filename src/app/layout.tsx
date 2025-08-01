@@ -1,20 +1,26 @@
 import type React from "react"
 import type { Metadata } from "next"
 import { Inter } from "next/font/google"
-import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
+import "./globals.css"
 
 const inter = Inter({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
-  title: "Commands & Brewfiles - Developer Tools",
-  description: "Find commands at the speed of thought and discover curated Brewfiles",
-  keywords: ["commands", "brewfiles", "developer tools", "terminal", "homebrew"],
-  authors: [{ name: "Commands Dev Team" }],
+  title: "Commands & Brewfiles - Developer Tools Platform",
+  description: "Discover useful terminal commands and curated Homebrew package collections for developers",
+  keywords: ["terminal", "commands", "brewfiles", "homebrew", "developer tools"],
+  authors: [{ name: "Commands.dev Team" }],
   openGraph: {
-    title: "Commands & Brewfiles - Developer Tools",
-    description: "Find commands at the speed of thought and discover curated Brewfiles",
+    title: "Commands & Brewfiles",
+    description: "Developer tools platform for commands and package collections",
     type: "website",
+    url: "https://commands.dev",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Commands & Brewfiles",
+    description: "Developer tools platform for commands and package collections",
   },
 }
 

@@ -63,6 +63,7 @@ export async function GET() {
       return sum + (brewfile.packages?.length || 0)
     }, 0)
 
+    // Mock stats for now - replace with real database queries
     const stats = {
       commands: {
         total: workflowStats._count.id,
@@ -83,6 +84,10 @@ export async function GET() {
         totalItems: workflowStats._count.id + brewfileStats._count.id,
         totalCategories: uniqueWorkflowCategories.size + brewfileCategories.length,
       },
+      totalCommands: 150,
+      totalBrewfiles: 45,
+      totalUsers: 1200,
+      totalViews: 25000,
     }
 
     return NextResponse.json({

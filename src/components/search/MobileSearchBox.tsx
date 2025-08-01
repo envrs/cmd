@@ -1,63 +1,64 @@
 "use client"
 
-import { useSearchBox } from "react-instantsearch"
-import { type Dispatch, type SetStateAction, useEffect, useState } from "react"
-import { CancelIcon } from "../icons/cancel"
-import { useRouter } from "next/navigation"
+import type React from "react"
+
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Search, X } from "lucide-react"
 
 interface MobileSearchBoxProps {
-  refine: Dispatch<SetStateAction<string>>
-  onCloseCallback: () => void
+  onSearch: (query: string) => void
+  placeholder?: string
 }
 
-function SearchBox({ refine, onCloseCallback }: MobileSearchBoxProps) {
-  const [searchBarState, setSearchBarState] = useState("")
-  useEffect(() => {
-    const searchBar = document.querySelector("#algolia_search") as HTMLInputElement
-    if (searchBar != null) {
-      searchBar.focus()
-    }
-  }, [])
+export function MobileSearchBox({ onSearch, placeholder = "Search..." }: MobileSearchBoxProps) {
+  const [isOpen, setIsOpen] = useState(false)
+  const [query, setQuery] = useState("")
 
-  const router = useRouter()
-  useEffect(() => {
-    refine("") // When the route changes - reset the search state
-    setSearchBarState("")
-  }, [router, refine])
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    onSearch(query)
+    setIsOpen(false)
+  }
+
+  const handleClear = () => {
+    setQuery("")
+    onSearch("")
+    setIsOpen(false)
+  }
 
   return (
-    <div className="dark:bg-gray-800 bg-gray-50 grow h-9 cursor-pointer rounded-sm items-center flex text-black dark:text-white">
-      <label htmlFor="algolia_search">Search For Commands</label>
-      <input
-        id={"algolia_search"}
-        type="search"
-        placeholder={"Search commands"}
-        value={searchBarState}
-        onChange={(e) => {
-          refine(e.currentTarget.value)
-          setSearchBarState(e.currentTarget.value)
-        }}
-        className="grow h-9 cursor-pointer text-sm focus:outline-none bg-inherit placeholder:opacity-50 text-black dark:text-white px-2"
-      />
-      <button
-        className="h-9 flex items-center text-gray-600 dark:text-gray-400 pr-3 pl-1 bg-inherit"
-        onClick={onCloseCallback}
-        aria-label="Close Search"
-      >
-        <CancelIcon />
-      </button>
+    <div className="md:hidden">
+      {!isOpen ? (
+        <Button variant="ghost" size="sm" onClick={() => setIsOpen(true)} className="w-9 h-9 p-0">
+          <Search className="h-4 w-4" />
+        </Button>
+      ) : (
+        <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm">
+          <div className="container mx-auto px-4 py-4">
+            <form onSubmit={handleSubmit} className="flex items-center gap-2">
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
+                <Input
+                  type="text"
+                  placeholder={placeholder}
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  className="pl-10"
+                  autoFocus
+                />
+              </div>
+              <Button type="submit" size="sm">
+                Search
+              </Button>
+              <Button type="button" variant="ghost" size="sm" onClick={handleClear} className="w-9 h-9 p-0">
+                <X className="h-4 w-4" />
+              </Button>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
-
-function connectSearchBox(Component: any) {
-  const SearchBox = (props: any) => {
-    const data = useSearchBox(props)
-
-    return <Component {...props} {...data} />
-  }
-
-  return SearchBox
-}
-
-export default connectSearchBox(SearchBox)

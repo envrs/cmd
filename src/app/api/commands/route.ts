@@ -1,96 +1,89 @@
-import { type NextRequest, NextResponse } from "next/server"
-import { getSortedWorkflowsData, getWorkflowsByCategory, searchWorkflows } from "@/lib/workflows"
+import { NextResponse } from "next/server"
 
-export async function GET(request: NextRequest) {
+// Mock data for demonstration
+const mockCommands = [
+  {
+    id: "1",
+    slug: "list-directory-contents",
+    name: "List Directory Contents",
+    description: "Display detailed information about files and directories in the current location",
+    command: "ls -la",
+    category: "File System",
+    tags: ["filesystem", "directory", "list"],
+    views: 1250,
+    likes: 89,
+  },
+  {
+    id: "2",
+    slug: "git-status",
+    name: "Git Status",
+    description: "Show the working tree status",
+    command: "git status",
+    category: "Git",
+    tags: ["git", "status", "version-control"],
+    views: 2100,
+    likes: 156,
+  },
+  {
+    id: "3",
+    slug: "docker-ps",
+    name: "List Docker Containers",
+    description: "List all running Docker containers",
+    command: "docker ps",
+    category: "Docker",
+    tags: ["docker", "containers", "devops"],
+    views: 890,
+    likes: 67,
+  },
+  {
+    id: "4",
+    slug: "npm-install",
+    name: "Install NPM Dependencies",
+    description: "Install all dependencies listed in package.json",
+    command: "npm install",
+    category: "Node.js",
+    tags: ["npm", "nodejs", "dependencies"],
+    views: 3200,
+    likes: 245,
+  },
+  {
+    id: "5",
+    slug: "find-files",
+    name: "Find Files by Name",
+    description: "Search for files by name pattern",
+    command: "find . -name",
+    category: "File System",
+    tags: ["find", "search", "files"],
+    views: 1800,
+    likes: 134,
+  },
+  {
+    id: "6",
+    slug: "grep-search",
+    name: "Search Text in Files",
+    description: "Search for text patterns in files",
+    command: "grep -r",
+    category: "Text Processing",
+    tags: ["grep", "search", "text"],
+    views: 1650,
+    likes: 112,
+  },
+]
+
+export async function GET() {
   try {
-    const { searchParams } = new URL(request.url)
-    const category = searchParams.get("category")
-    const search = searchParams.get("search")
-    const limit = searchParams.get("limit")
-    const offset = searchParams.get("offset")
-    const featured = searchParams.get("featured")
-
-    let workflows
-
-    if (search) {
-      workflows = await searchWorkflows(search)
-    } else if (category) {
-      workflows = await getWorkflowsByCategory(category)
-    } else {
-      workflows = await getSortedWorkflowsData()
-    }
-
-    // Apply featured filter
-    if (featured === "true") {
-      workflows = workflows.filter((workflow) => workflow.featured)
-    }
-
-    // Apply pagination
-    const total = workflows.length
-    const limitNum = limit ? Number.parseInt(limit) : undefined
-    const offsetNum = offset ? Number.parseInt(offset) : 0
-
-    if (limitNum) {
-      workflows = workflows.slice(offsetNum, offsetNum + limitNum)
-    }
-
     return NextResponse.json({
       success: true,
-      data: workflows,
+      data: mockCommands,
       pagination: {
-        total,
-        limit: limitNum,
-        offset: offsetNum,
-        hasMore: limitNum ? offsetNum + limitNum < total : false,
+        total: mockCommands.length,
+        limit: 20,
+        offset: 0,
+        hasMore: false,
       },
     })
   } catch (error) {
     console.error("Error fetching commands:", error)
     return NextResponse.json({ success: false, error: "Failed to fetch commands" }, { status: 500 })
-  }
-}
-
-export async function POST(request: NextRequest) {
-  try {
-    const body = await request.json()
-    const { name, description, command, tags, category, author, featured } = body
-
-    // Validate required fields
-    if (!name || !command) {
-      return NextResponse.json({ success: false, error: "Name and command are required" }, { status: 400 })
-    }
-
-    // Generate slug from name
-    const slug = name
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/(^-|-$)/g, "")
-
-    const { createWorkflow } = await import("@/lib/workflows")
-    const workflow = await createWorkflow({
-      name,
-      slug,
-      description,
-      command,
-      tags: tags || [],
-      category,
-      author,
-      featured: featured || false,
-    })
-
-    if (!workflow) {
-      return NextResponse.json({ success: false, error: "Failed to create workflow" }, { status: 500 })
-    }
-
-    return NextResponse.json(
-      {
-        success: true,
-        data: workflow,
-      },
-      { status: 201 },
-    )
-  } catch (error) {
-    console.error("Error creating workflow:", error)
-    return NextResponse.json({ success: false, error: "Failed to create workflow" }, { status: 500 })
   }
 }
