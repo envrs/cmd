@@ -4,26 +4,13 @@ import { Badge } from "@/components/ui/badge"
 import { Terminal, Package, Users, TrendingUp, ArrowRight } from "lucide-react"
 import { CopyButton } from "@/components/copy-button"
 
-async function getStats() {
-  try {
-    const response = await fetch(`${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/api/stats`, {
-      cache: "no-store",
-    })
-    if (!response.ok) throw new Error("Failed to fetch stats")
-    return await response.json()
-  } catch (error) {
-    console.error("Error fetching stats:", error)
-    return {
-      totalCommands: 1247,
-      totalBrewfiles: 89,
-      totalUsers: 3420,
-      totalViews: 45680,
-    }
+export default function HomePage() {
+  const stats = {
+    totalCommands: 1247,
+    totalBrewfiles: 89,
+    totalUsers: 3420,
+    totalViews: 45680,
   }
-}
-
-export default async function HomePage() {
-  const stats = await getStats()
 
   return (
     <div className="flex flex-col">

@@ -63,7 +63,7 @@ export async function GET() {
       return sum + (brewfile.packages?.length || 0)
     }, 0)
 
-    // Mock stats for now - replace with real database queries
+    // Mock stats data
     const stats = {
       commands: {
         total: workflowStats._count.id,

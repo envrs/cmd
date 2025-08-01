@@ -1,52 +1,75 @@
-import { Suspense } from "react"
 import { CommandsList } from "@/components/commands/CommandsList"
-import { Card, CardContent, CardHeader } from "@/components/ui/card"
-import { Terminal } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Badge } from "@/components/ui/badge"
+import { Search, Filter, TrendingUp } from "lucide-react"
 
 export default function CommandsPage() {
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="max-w-6xl mx-auto">
-        {/* Header */}
-        <div className="text-center mb-8">
-          <div className="flex items-center justify-center gap-3 mb-4">
-            <div className="p-3 bg-blue-100 dark:bg-blue-900/20 rounded-lg">
-              <Terminal className="w-8 h-8 text-blue-600 dark:text-blue-400" />
+    <div className="min-h-screen bg-white">
+      {/* Header */}
+      <section className="border-b bg-gray-50/50">
+        <div className="container mx-auto px-4 py-12">
+          <div className="max-w-4xl mx-auto text-center">
+            <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">Terminal Commands</h1>
+            <p className="text-xl text-gray-600 mb-8">
+              Discover and share useful terminal commands for everyday development tasks.
+            </p>
+
+            {/* Search */}
+            <div className="flex flex-col sm:flex-row gap-4 max-w-2xl mx-auto">
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+                <Input
+                  placeholder="Search commands..."
+                  className="pl-10 h-12 text-lg bg-white border-gray-200 focus:border-blue-500"
+                />
+              </div>
+              <Button variant="outline" size="lg" className="bg-white">
+                <Filter className="w-4 h-4 mr-2" />
+                Filters
+              </Button>
             </div>
-            <h1 className="text-4xl font-bold text-gray-900 dark:text-white">Commands</h1>
+
+            {/* Categories */}
+            <div className="flex flex-wrap gap-2 justify-center mt-8">
+              <Badge variant="secondary" className="cursor-pointer hover:bg-gray-200">
+                All
+              </Badge>
+              <Badge variant="outline" className="cursor-pointer hover:bg-gray-50">
+                Git
+              </Badge>
+              <Badge variant="outline" className="cursor-pointer hover:bg-gray-50">
+                Docker
+              </Badge>
+              <Badge variant="outline" className="cursor-pointer hover:bg-gray-50">
+                File System
+              </Badge>
+              <Badge variant="outline" className="cursor-pointer hover:bg-gray-50">
+                Node.js
+              </Badge>
+              <Badge variant="outline" className="cursor-pointer hover:bg-gray-50">
+                Text Processing
+              </Badge>
+            </div>
           </div>
-          <p className="text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
-            Discover and customize terminal commands for your development workflow
-          </p>
         </div>
+      </section>
 
-        {/* Commands List */}
-        <Suspense fallback={<CommandsListSkeleton />}>
-          <CommandsList />
-        </Suspense>
-      </div>
-    </div>
-  )
-}
-
-function CommandsListSkeleton() {
-  return (
-    <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-      {Array.from({ length: 6 }).map((_, i) => (
-        <Card key={i} className="animate-pulse">
-          <CardHeader>
-            <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-3/4"></div>
-            <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded w-1/2"></div>
-          </CardHeader>
-          <CardContent>
-            <div className="h-10 bg-gray-900 dark:bg-gray-800 rounded mb-4"></div>
-            <div className="flex gap-2">
-              <div className="h-6 bg-gray-200 dark:bg-gray-700 rounded w-16"></div>
-              <div className="h-6 bg-gray-200 dark:bg-gray-700 rounded w-20"></div>
+      {/* Commands List */}
+      <section className="py-12">
+        <div className="container mx-auto px-4">
+          <div className="flex items-center justify-between mb-8">
+            <div className="flex items-center gap-2">
+              <TrendingUp className="w-5 h-5 text-gray-600" />
+              <span className="text-gray-600">Showing 6 popular commands</span>
             </div>
-          </CardContent>
-        </Card>
-      ))}
+            <Button variant="outline">Sort by popularity</Button>
+          </div>
+
+          <CommandsList />
+        </div>
+      </section>
     </div>
   )
 }

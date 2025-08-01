@@ -1,5 +1,5 @@
 {
-  "name": "commands-brewfiles-monorepo",
+  "name": "commands-brewfiles-platform",
   "version": "0.1.0",
   "private": true,
   "scripts": {

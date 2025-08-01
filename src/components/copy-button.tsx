@@ -3,7 +3,6 @@
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Copy, Check } from "lucide-react"
-import { cn } from "@/lib/utils"
 
 interface CopyButtonProps {
   text: string
@@ -13,7 +12,7 @@ interface CopyButtonProps {
 export function CopyButton({ text, className }: CopyButtonProps) {
   const [copied, setCopied] = useState(false)
 
-  const handleCopy = async () => {
+  const copyToClipboard = async () => {
     try {
       await navigator.clipboard.writeText(text)
       setCopied(true)
@@ -24,8 +23,8 @@ export function CopyButton({ text, className }: CopyButtonProps) {
   }
 
   return (
-    <Button variant="ghost" size="sm" onClick={handleCopy} className={cn("h-6 w-6 p-0 hover:bg-gray-200", className)}>
-      {copied ? <Check className="w-3 h-3 text-green-600" /> : <Copy className="w-3 h-3 text-gray-600" />}
+    <Button variant="ghost" size="sm" onClick={copyToClipboard} className={className}>
+      {copied ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4 text-gray-500" />}
     </Button>
   )
 }

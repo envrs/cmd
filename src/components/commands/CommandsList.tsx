@@ -81,7 +81,7 @@ export function CommandsList() {
           <CardHeader className="pb-3">
             <div className="flex items-start justify-between">
               <div className="flex-1">
-                <CardTitle className="text-lg font-semibold mb-1 group-hover:text-primary transition-colors">
+                <CardTitle className="text-lg font-semibold mb-1 group-hover:text-blue-600 transition-colors">
                   {command.name}
                 </CardTitle>
                 <Badge variant="secondary" className="text-xs">
@@ -94,7 +94,7 @@ export function CommandsList() {
                 </Button>
               </Link>
             </div>
-            <p className="text-sm text-muted-foreground mt-2">{command.description}</p>
+            <p className="text-sm text-gray-600 mt-2">{command.description}</p>
           </CardHeader>
 
           <CardContent className="space-y-4">
@@ -132,7 +132,7 @@ export function CommandsList() {
             </div>
 
             {/* Stats */}
-            <div className="flex items-center justify-between text-sm text-muted-foreground">
+            <div className="flex items-center justify-between text-sm text-gray-500">
               <div className="flex items-center gap-4">
                 <div className="flex items-center gap-1">
                   <Eye className="w-4 h-4" />
