@@ -76,4 +76,3 @@ export type PersonalityPercentageStatistics = {
     fractionPopular: number,
     totalPackages: number,
 }
-
