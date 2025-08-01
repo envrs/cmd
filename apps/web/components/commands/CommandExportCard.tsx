@@ -6,13 +6,11 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Badge } from "@/components/ui/badge"
-import { Copy, Download, FileText, Terminal } from "lucide-react"
+import { CopyIcon } from "@/components/icons/copy"
+import { DownloadIcon } from "@/components/icons/download"
+import { CodeIcon } from "@/components/icons/code"
+import { FileTextIcon } from "@/components/icons/file-text"
 import { copyToClipboard } from "@/lib/utils"
-import type { Workflow } from "@prisma/client"
-
-interface CommandExportCardProps {
-  command: Workflow
-}
 
 interface Parameter {
   name: string
@@ -21,25 +19,27 @@ interface Parameter {
   defaultValue?: string
 }
 
+interface CommandExportCardProps {
+  command: {
+    id: string
+    name: string
+    description: string
+    command: string
+    category: string
+    tags: string[]
+    parameters?: Parameter[]
+  }
+}
+
 export function CommandExportCard({ command }: CommandExportCardProps) {
   const [parameters, setParameters] = useState<Record<string, string>>({})
-  const [copied, setCopied] = useState<string | null>(null)
+  const [copied, setCopied] = useState(false)
 
-  // Parse parameters from command description or use mock data
-  const commandParameters: Parameter[] = [
-    {
-      name: "path",
-      description: "Optional path to list (defaults to current directory)",
-      required: false,
-      defaultValue: "",
-    },
-  ]
+  // Parse parameters from command string or use provided parameters
+  const commandParameters = command.parameters || parseParameters(command.command)
 
-  const handleParameterChange = (paramName: string, value: string) => {
-    setParameters((prev) => ({
-      ...prev,
-      [paramName]: value,
-    }))
+  const updateParameter = (name: string, value: string) => {
+    setParameters((prev) => ({ ...prev, [name]: value }))
   }
 
   const buildFinalCommand = () => {
@@ -48,88 +48,79 @@ export function CommandExportCard({ command }: CommandExportCardProps) {
     commandParameters.forEach((param) => {
       const value = parameters[param.name] || param.defaultValue || ""
       if (value) {
-        finalCommand += ` ${value}`
+        finalCommand = finalCommand.replace(`{${param.name}}`, value)
       }
     })
 
     return finalCommand
   }
 
-  const handleCopy = async (text: string, type: string) => {
-    try {
-      await copyToClipboard(text)
-      setCopied(type)
-      setTimeout(() => setCopied(null), 2000)
-    } catch (error) {
-      console.error("Failed to copy:", error)
-    }
+  const handleCopy = async () => {
+    await copyToClipboard(buildFinalCommand())
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
   }
 
-  const exportAsWarpWorkflow = () => {
-    const warpWorkflow = {
+  const exportWarpWorkflow = () => {
+    const workflow = {
       name: command.name,
-      command: buildFinalCommand(),
-      tags: command.tags || [],
       description: command.description,
+      command: buildFinalCommand(),
+      tags: command.tags,
     }
 
-    const blob = new Blob([JSON.stringify(warpWorkflow, null, 2)], {
-      type: "application/json",
-    })
+    const blob = new Blob([JSON.stringify(workflow, null, 2)], { type: "application/json" })
     const url = URL.createObjectURL(blob)
     const a = document.createElement("a")
     a.href = url
-    a.download = `${command.slug}.warp-workflow.json`
+    a.download = `${command.name.toLowerCase().replace(/\s+/g, "-")}.json`
     document.body.appendChild(a)
     a.click()
     document.body.removeChild(a)
     URL.revokeObjectURL(url)
   }
 
-  const exportAsShellScript = () => {
-    const shellScript = `#!/bin/bash
+  const exportShellScript = () => {
+    const script = `#!/bin/bash
 # ${command.name}
 # ${command.description}
 
 ${buildFinalCommand()}
 `
 
-    const blob = new Blob([shellScript], { type: "text/plain" })
+    const blob = new Blob([script], { type: "text/plain" })
     const url = URL.createObjectURL(blob)
     const a = document.createElement("a")
     a.href = url
-    a.download = `${command.slug}.sh`
+    a.download = `${command.name.toLowerCase().replace(/\s+/g, "-")}.sh`
     document.body.appendChild(a)
     a.click()
     document.body.removeChild(a)
     URL.revokeObjectURL(url)
   }
 
-  const exportAsMarkdown = () => {
+  const exportMarkdown = () => {
     const markdown = `# ${command.name}
 
+**Category:** ${command.category}
+
+## Description
 ${command.description}
 
 ## Command
-
 \`\`\`bash
 ${buildFinalCommand()}
 \`\`\`
 
 ## Tags
-
-${command.tags?.map((tag) => `- ${tag}`).join("\n") || "No tags"}
-
-## Category
-
-${command.category || "Uncategorized"}
+${command.tags.map((tag) => `\`${tag}\``).join(", ")}
 `
 
     const blob = new Blob([markdown], { type: "text/markdown" })
     const url = URL.createObjectURL(blob)
     const a = document.createElement("a")
     a.href = url
-    a.download = `${command.slug}.md`
+    a.download = `${command.name.toLowerCase().replace(/\s+/g, "-")}.md`
     document.body.appendChild(a)
     a.click()
     document.body.removeChild(a)
@@ -138,16 +129,14 @@ ${command.category || "Uncategorized"}
 
   return (
     <Card className="w-full max-w-4xl mx-auto">
-      <CardHeader>
-        <div className="flex items-center justify-between">
-          <CardTitle className="text-2xl font-bold">{command.name}</CardTitle>
-          {command.category && (
-            <Badge variant="secondary" className="text-sm">
-              {command.category}
-            </Badge>
-          )}
+      <CardHeader className="flex flex-row items-start justify-between space-y-0 pb-4">
+        <div className="flex-1">
+          <CardTitle className="text-2xl font-bold mb-2">{command.name}</CardTitle>
+          <Badge variant="secondary" className="mb-3">
+            {command.category}
+          </Badge>
+          <p className="text-muted-foreground">{command.description}</p>
         </div>
-        <p className="text-muted-foreground">{command.description}</p>
       </CardHeader>
 
       <CardContent className="space-y-6">
@@ -164,12 +153,13 @@ ${command.category || "Uncategorized"}
               <div key={param.name} className="space-y-2">
                 <Label htmlFor={param.name}>
                   {param.name} - {param.description}
+                  {!param.required && " (optional)"}
                 </Label>
                 <Input
                   id={param.name}
-                  placeholder={param.defaultValue || `/path/to/directory`}
+                  placeholder={param.defaultValue || `Enter ${param.name}`}
                   value={parameters[param.name] || ""}
-                  onChange={(e) => handleParameterChange(param.name, e.target.value)}
+                  onChange={(e) => updateParameter(param.name, e.target.value)}
                 />
               </div>
             ))}
@@ -179,54 +169,65 @@ ${command.category || "Uncategorized"}
         {/* Final Command */}
         <div className="space-y-2">
           <h3 className="text-lg font-semibold">Final command:</h3>
-          <div className="bg-slate-900 text-green-400 p-4 rounded-lg font-mono text-sm">{buildFinalCommand()}</div>
+          <div className="bg-slate-900 text-green-400 p-4 rounded-lg font-mono text-sm relative">
+            {buildFinalCommand()}
+            <Button
+              size="sm"
+              variant="ghost"
+              className="absolute top-2 right-2 h-8 w-8 p-0 text-green-400 hover:text-green-300"
+              onClick={handleCopy}
+            >
+              <CopyIcon />
+            </Button>
+          </div>
+          {copied && <p className="text-sm text-green-600">Copied to clipboard!</p>}
         </div>
 
         {/* Tags */}
-        {command.tags && command.tags.length > 0 && (
-          <div className="space-y-2">
-            <h3 className="text-lg font-semibold flex items-center gap-2">
-              <span>🏷️</span> Tags:
-            </h3>
-            <div className="flex flex-wrap gap-2">
-              {command.tags.map((tag) => (
-                <Badge key={tag} variant="outline">
-                  {tag}
-                </Badge>
-              ))}
-            </div>
+        <div className="space-y-2">
+          <h3 className="text-lg font-semibold flex items-center gap-2">
+            <span>🏷️</span> Tags:
+          </h3>
+          <div className="flex flex-wrap gap-2">
+            {command.tags.map((tag) => (
+              <Badge key={tag} variant="outline">
+                {tag}
+              </Badge>
+            ))}
           </div>
-        )}
+        </div>
 
         {/* Export Options */}
-        <div className="space-y-4">
-          <Button
-            onClick={exportAsWarpWorkflow}
-            className="w-full bg-green-600 hover:bg-green-700 text-white"
-            size="lg"
-          >
-            <Download className="mr-2 h-4 w-4" />
+        <div className="space-y-4 pt-4 border-t">
+          <Button onClick={exportWarpWorkflow} className="w-full bg-green-600 hover:bg-green-700 text-white" size="lg">
+            <DownloadIcon className="mr-2 h-4 w-4" />
             Export Warp Workflow
           </Button>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Button onClick={exportAsShellScript} variant="outline" className="flex items-center gap-2 bg-transparent">
-              <Terminal className="h-4 w-4" />
+          <div className="grid grid-cols-2 gap-4">
+            <Button onClick={exportShellScript} variant="outline" className="flex items-center gap-2 bg-transparent">
+              <CodeIcon className="h-4 w-4" />
               Shell Script
             </Button>
-            <Button onClick={exportAsMarkdown} variant="outline" className="flex items-center gap-2 bg-transparent">
-              <FileText className="h-4 w-4" />
+            <Button onClick={exportMarkdown} variant="outline" className="flex items-center gap-2 bg-transparent">
+              <FileTextIcon className="h-4 w-4" />
               Markdown
             </Button>
           </div>
         </div>
-
-        {/* Copy Command Button */}
-        <Button onClick={() => handleCopy(buildFinalCommand(), "command")} variant="secondary" className="w-full">
-          <Copy className="mr-2 h-4 w-4" />
-          {copied === "command" ? "Copied!" : "Copy Command"}
-        </Button>
       </CardContent>
     </Card>
   )
+}
+
+function parseParameters(command: string): Parameter[] {
+  const paramRegex = /\{(\w+)\}/g
+  const matches = [...command.matchAll(paramRegex)]
+
+  return matches.map((match) => ({
+    name: match[1],
+    description: `Optional ${match[1]} parameter`,
+    required: false,
+    defaultValue: match[1] === "path" ? "/path/to/directory" : "",
+  }))
 }

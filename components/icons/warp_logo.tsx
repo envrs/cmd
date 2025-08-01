@@ -1,12 +1,6 @@
-interface WarpLogoProps {
-  className?: string
-}
-
-export function WarpLogo({ className = "w-8 h-8" }: WarpLogoProps) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <rect width="24" height="24" rx="6" fill="#6366f1" />
-      <path d="M7 7h10v2H7V7zm0 4h10v2H7v-2zm0 4h7v2H7v-2z" fill="white" />
-    </svg>
-  )
-}
+export const WarpLogoIcon = () => (
+  <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect width="32" height="32" rx="8" fill="#01A4DC" />
+    <path d="M12 8H18L14 24H8L12 8Z" fill="white" />
+  </svg>
+)
