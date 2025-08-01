@@ -2,23 +2,23 @@
 
 import { useState, useEffect } from "react"
 import Link from "next/link"
-import { Card, CardContent, CardHeader } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { ChevronRight, Copy, Check } from "lucide-react"
+import { Copy, ExternalLink, Heart, Eye } from "lucide-react"
 
 interface Command {
   id: string
   slug: string
   name: string
-  description?: string
+  description: string
   command: string
   tags: string[]
+  views: number
+  likes: number
   category: {
     name: string
   }
-  views: number
-  likes: number
 }
 
 export function CommandsList() {
@@ -48,93 +48,94 @@ export function CommandsList() {
       setCopiedId(id)
       setTimeout(() => setCopiedId(null), 2000)
     } catch (err) {
-      console.error("Failed to copy text: ", err)
+      console.error("Failed to copy command:", err)
     }
   }
 
   if (loading) {
+    return <div className="text-center py-8">Loading commands...</div>
+  }
+
+  if (commands.length === 0) {
     return (
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {[...Array(6)].map((_, i) => (
-          <Card key={i} className="animate-pulse">
-            <CardHeader>
-              <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-3/4"></div>
-              <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded w-1/2"></div>
-            </CardHeader>
-            <CardContent>
-              <div className="h-10 bg-gray-200 dark:bg-gray-700 rounded mb-4"></div>
-              <div className="flex gap-2">
-                <div className="h-6 bg-gray-200 dark:bg-gray-700 rounded w-16"></div>
-                <div className="h-6 bg-gray-200 dark:bg-gray-700 rounded w-20"></div>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
+      <div className="text-center py-12">
+        <p className="text-gray-500 dark:text-gray-400 text-lg">No commands found.</p>
       </div>
     )
   }
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
       {commands.map((command) => (
-        <Card key={command.id} className="hover:shadow-lg transition-shadow">
+        <Card key={command.id} className="group hover:shadow-lg transition-shadow">
           <CardHeader className="pb-3">
             <div className="flex items-start justify-between">
-              <div>
-                <h3 className="font-semibold text-lg text-gray-900 dark:text-white">{command.name}</h3>
-                <Badge variant="secondary" className="mt-1">
+              <div className="flex-1">
+                <CardTitle className="text-lg font-semibold text-gray-900 dark:text-white line-clamp-2">
+                  {command.name}
+                </CardTitle>
+                <Badge variant="secondary" className="mt-2">
                   {command.category.name}
                 </Badge>
               </div>
-              <div className="flex gap-1">
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => copyToClipboard(command.command, command.id)}
-                  className="h-8 w-8 p-0"
-                >
-                  {copiedId === command.id ? (
-                    <Check className="w-4 h-4 text-green-500" />
-                  ) : (
-                    <Copy className="w-4 h-4" />
-                  )}
-                </Button>
-              </div>
             </div>
-
             {command.description && (
-              <p className="text-sm text-gray-600 dark:text-gray-300 mt-2">{command.description}</p>
+              <p className="text-sm text-gray-600 dark:text-gray-300 line-clamp-2 mt-2">{command.description}</p>
             )}
           </CardHeader>
 
           <CardContent className="space-y-4">
-            <div className="bg-gray-900 dark:bg-gray-950 rounded-lg p-3">
-              <code className="text-green-400 font-mono text-sm break-all">{command.command}</code>
-            </div>
-
-            <div className="flex flex-wrap gap-1">
-              {command.tags.slice(0, 3).map((tag) => (
-                <Badge key={tag} variant="outline" className="text-xs">
-                  {tag}
-                </Badge>
-              ))}
-              {command.tags.length > 3 && (
-                <Badge variant="outline" className="text-xs">
-                  +{command.tags.length - 3}
-                </Badge>
-              )}
-            </div>
-
-            <div className="flex items-center justify-between pt-2">
-              <div className="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
-                <span>{command.views} views</span>
-                <span>{command.likes} likes</span>
+            {/* Command Display */}
+            <div className="relative">
+              <div className="bg-gray-900 dark:bg-gray-950 rounded-lg p-3 pr-12">
+                <code className="text-green-400 font-mono text-sm break-all">{command.command}</code>
               </div>
+              <Button
+                size="sm"
+                variant="ghost"
+                className="absolute top-2 right-2 h-8 w-8 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
+                onClick={() => copyToClipboard(command.command, command.id)}
+              >
+                {copiedId === command.id ? (
+                  <span className="text-green-500 text-xs">✓</span>
+                ) : (
+                  <Copy className="w-4 h-4" />
+                )}
+              </Button>
+            </div>
 
+            {/* Tags */}
+            {command.tags.length > 0 && (
+              <div className="flex flex-wrap gap-1">
+                {command.tags.slice(0, 3).map((tag) => (
+                  <Badge key={tag} variant="outline" className="text-xs">
+                    {tag}
+                  </Badge>
+                ))}
+                {command.tags.length > 3 && (
+                  <Badge variant="outline" className="text-xs">
+                    +{command.tags.length - 3}
+                  </Badge>
+                )}
+              </div>
+            )}
+
+            {/* Stats and Actions */}
+            <div className="flex items-center justify-between pt-2 border-t border-gray-200 dark:border-gray-700">
+              <div className="flex items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
+                <div className="flex items-center gap-1">
+                  <Eye className="w-4 h-4" />
+                  {command.views}
+                </div>
+                <div className="flex items-center gap-1">
+                  <Heart className="w-4 h-4" />
+                  {command.likes}
+                </div>
+              </div>
               <Link href={`/commands/${command.slug}`}>
-                <Button size="sm" variant="ghost" className="gap-1">
-                  Details
-                  <ChevronRight className="w-4 h-4" />
+                <Button size="sm" variant="outline" className="h-8 bg-transparent">
+                  <ExternalLink className="w-3 h-3 mr-1" />
+                  Customize
                 </Button>
               </Link>
             </div>

@@ -1,14 +1,37 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
 generator client {
   provider = "prisma-client-js"
-  output   = "./generated/client"
 }
 
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  avatar    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  workflows Workflow[]
+  brewfiles Brewfile[]
+
+  @@map("users")
+}
+
+model Category {
+  id          String @id @default(cuid())
+  name        String @unique
+  description String?
+  slug        String @unique
+  color       String @default("#6366f1")
+
+  workflows Workflow[]
+  brewfiles Brewfile[]
+
+  @@map("categories")
 }
 
 model Workflow {
@@ -18,18 +41,19 @@ model Workflow {
   description String?
   command     String
   tags        String[]
-  category    String?
-  author      String?
-  featured    Boolean  @default(false)
   views       Int      @default(0)
   likes       Int      @default(0)
+  featured    Boolean  @default(false)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
+  categoryId String
+  category   Category @relation(fields: [categoryId], references: [id])
+
+  authorId String?
+  author   User?   @relation(fields: [authorId], references: [id])
+
   @@map("workflows")
-  @@index([category])
-  @@index([featured])
-  @@index([createdAt])
 }
 
 model Brewfile {
@@ -37,45 +61,20 @@ model Brewfile {
   name        String
   slug        String   @unique
   description String?
-  author      String?
-  category    String?
+  content     String
   packages    String[]
-  content     String?  // Raw Brewfile content
-  featured    Boolean  @default(false)
+  tags        String[]
   downloads   Int      @default(0)
   likes       Int      @default(0)
+  featured    Boolean  @default(false)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+
+  categoryId String
+  category   Category @relation(fields: [categoryId], references: [id])
+
+  authorId String?
+  author   User?   @relation(fields: [authorId], references: [id])
 
   @@map("brewfiles")
-  @@index([category])
-  @@index([featured])
-  @@index([createdAt])
-}
-
-model User {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  name      String?
-  avatar    String?
-  githubId  String?  @unique
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@map("users")
-}
-
-model Category {
-  id          String   @id @default(cuid())
-  name        String   @unique
-  slug        String   @unique
-  description String?
-  type        String   // 'workflow' or 'brewfile'
-  color       String?
-  icon        String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  @@map("categories")
-  @@index([type])
 }
