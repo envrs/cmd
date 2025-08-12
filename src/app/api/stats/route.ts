@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/db"
+import { DataStore } from "@/lib/data-store"
 
 export async function GET() {
   try {
@@ -38,6 +39,7 @@ export async function GET() {
       _sum: {
         downloads: true,
         likes: true,
+        stars: true,
       },
     })
 
@@ -63,7 +65,14 @@ export async function GET() {
       return sum + (brewfile.packages?.length || 0)
     }, 0)
 
-    // Mock stats data
+    // Fetch commands and brewfiles using DataStore
+    const [commands, brewfiles] = await Promise.all([DataStore.getCommands(), DataStore.getBrewfiles()])
+
+    const totalViews = commands.reduce((sum, cmd) => sum + cmd.views, 0)
+    const totalDownloadsFromBrewfiles = brewfileStats._sum.downloads || 0
+    const totalLikesFromBrewfiles = brewfileStats._sum.likes || 0
+    const totalStarsFromBrewfiles = brewfileStats._sum.stars || 0
+
     const stats = {
       commands: {
         total: workflowStats._count.id,
@@ -77,17 +86,18 @@ export async function GET() {
         categories: brewfileCategories.length,
         featured: featuredBrewfiles,
         totalPackages,
-        totalDownloads: brewfileStats._sum.downloads || 0,
-        totalLikes: brewfileStats._sum.likes || 0,
+        totalDownloads: totalDownloadsFromBrewfiles,
+        totalLikes: totalLikesFromBrewfiles,
+        totalStars: totalStarsFromBrewfiles,
       },
       overall: {
         totalItems: workflowStats._count.id + brewfileStats._count.id,
         totalCategories: uniqueWorkflowCategories.size + brewfileCategories.length,
       },
-      totalCommands: 1247,
-      totalBrewfiles: 89,
-      totalUsers: 3420,
-      totalViews: 45680,
+      totalCommands: commands.length,
+      totalBrewfiles: brewfiles.length,
+      totalViews,
+      totalDownloads: totalDownloadsFromBrewfiles + totalViews,
     }
 
     return NextResponse.json({
@@ -96,6 +106,6 @@ export async function GET() {
     })
   } catch (error) {
     console.error("Error fetching stats:", error)
-    return NextResponse.json({ error: "Failed to fetch stats" }, { status: 500 })
+    return NextResponse.json({ success: false, error: "Failed to fetch stats" }, { status: 500 })
   }
 }

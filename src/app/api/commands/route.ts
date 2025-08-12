@@ -1,17 +1,26 @@
 import { NextResponse } from "next/server"
+import { DataStore } from "@/lib/data-store"
 
-// Mock data for demonstration
+// Mock commands data
 const mockCommands = [
   {
     id: "1",
-    slug: "list-directory-contents",
-    name: "List Directory Contents",
-    description: "Display detailed information about files and directories in the current location",
+    slug: "list-files",
+    name: "List Files",
+    description: "List all files in the current directory with detailed information",
     command: "ls -la",
     category: "File System",
-    tags: ["filesystem", "directory", "list"],
+    tags: ["files", "directory", "list"],
     views: 1250,
     likes: 89,
+    parameters: [
+      {
+        name: "path",
+        description: "Optional path to list (defaults to current directory)",
+        required: false,
+        defaultValue: "",
+      },
+    ],
   },
   {
     id: "2",
@@ -26,61 +35,91 @@ const mockCommands = [
   },
   {
     id: "3",
-    slug: "docker-ps",
-    name: "List Docker Containers",
-    description: "List all running Docker containers",
-    command: "docker ps",
-    category: "Docker",
-    tags: ["docker", "containers", "devops"],
+    slug: "find-files",
+    name: "Find Files",
+    description: "Find files by name pattern",
+    command: "find . -name",
+    category: "File System",
+    tags: ["find", "search", "files"],
     views: 890,
     likes: 67,
+    parameters: [
+      {
+        name: "pattern",
+        description: "File name pattern to search for",
+        required: true,
+        defaultValue: "*.txt",
+      },
+    ],
   },
   {
     id: "4",
+    slug: "docker-ps",
+    name: "Docker Processes",
+    description: "List running Docker containers",
+    command: "docker ps",
+    category: "Docker",
+    tags: ["docker", "containers", "processes"],
+    views: 1560,
+    likes: 123,
+  },
+  {
+    id: "5",
     slug: "npm-install",
-    name: "Install NPM Dependencies",
-    description: "Install all dependencies listed in package.json",
+    name: "NPM Install",
+    description: "Install npm dependencies",
     command: "npm install",
     category: "Node.js",
-    tags: ["npm", "nodejs", "dependencies"],
+    tags: ["npm", "install", "dependencies"],
     views: 3200,
     likes: 245,
   },
   {
-    id: "5",
-    slug: "find-files",
-    name: "Find Files by Name",
-    description: "Search for files by name pattern",
-    command: "find . -name",
-    category: "File System",
-    tags: ["find", "search", "files"],
-    views: 1800,
-    likes: 134,
-  },
-  {
     id: "6",
     slug: "grep-search",
-    name: "Search Text in Files",
+    name: "Grep Search",
     description: "Search for text patterns in files",
     command: "grep -r",
     category: "Text Processing",
     tags: ["grep", "search", "text"],
-    views: 1650,
-    likes: 112,
+    views: 1100,
+    likes: 78,
+    parameters: [
+      {
+        name: "pattern",
+        description: "Text pattern to search for",
+        required: true,
+        defaultValue: "TODO",
+      },
+      {
+        name: "path",
+        description: "Path to search in",
+        required: false,
+        defaultValue: ".",
+      },
+    ],
   },
 ]
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
+    const { searchParams } = new URL(request.url)
+    const category = searchParams.get("category")
+    const search = searchParams.get("search")
+
+    let commands
+
+    if (search) {
+      commands = await DataStore.searchCommands(search)
+    } else if (category) {
+      commands = await DataStore.getCommandsByCategory(category)
+    } else {
+      commands = await DataStore.getCommands()
+    }
+
     return NextResponse.json({
       success: true,
-      data: mockCommands,
-      pagination: {
-        total: mockCommands.length,
-        limit: 20,
-        offset: 0,
-        hasMore: false,
-      },
+      data: commands,
     })
   } catch (error) {
     console.error("Error fetching commands:", error)

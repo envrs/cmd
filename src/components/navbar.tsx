@@ -1,11 +1,11 @@
 "use client"
 
+import { useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Terminal, Search, Github, Menu, X } from "lucide-react"
-import { useState } from "react"
 import { cn } from "@/lib/utils"
 
 export function Navbar() {

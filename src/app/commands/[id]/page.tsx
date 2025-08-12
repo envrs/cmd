@@ -1,96 +1,62 @@
 import { CommandExportCard } from "@/components/commands/CommandExportCard"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { ArrowLeft, Eye, Heart, Share } from "lucide-react"
+import { ArrowLeft } from "lucide-react"
 import Link from "next/link"
+import { notFound } from "next/navigation"
 
 // Mock command data
-const getCommand = (id: string) => {
-  const commands = {
-    "list-directory-contents": {
-      id: "1",
-      slug: "list-directory-contents",
-      name: "List Directory Contents",
-      description: "Display detailed information about files and directories in the current location",
-      command: "ls -la",
-      category: "File System",
-      tags: ["filesystem", "directory", "list"],
-      views: 1250,
-      likes: 89,
-      parameters: [
-        {
-          name: "path",
-          description: "Optional path to list (defaults to current directory)",
-          required: false,
-          defaultValue: "",
-        },
-      ],
-    },
-  }
-  return commands[id as keyof typeof commands] || null
-}
+const mockCommands = [
+  {
+    id: "1",
+    slug: "list-files",
+    name: "List Files",
+    description: "List all files in the current directory with detailed information",
+    command: "ls -la",
+    category: "File System",
+    tags: ["files", "directory", "list"],
+    parameters: [
+      {
+        name: "path",
+        description: "Optional path to list (defaults to current directory)",
+        required: false,
+        defaultValue: "",
+      },
+    ],
+  },
+  {
+    id: "2",
+    slug: "git-status",
+    name: "Git Status",
+    description: "Show the working tree status",
+    command: "git status",
+    category: "Git",
+    tags: ["git", "status", "version-control"],
+  },
+]
 
 export default function CommandPage({ params }: { params: { id: string } }) {
-  const command = getCommand(params.id)
+  const command = mockCommands.find((cmd) => cmd.id === params.id || cmd.slug === params.id)
 
   if (!command) {
-    return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold text-gray-900 mb-4">Command not found</h1>
-          <Link href="/commands">
-            <Button>Back to Commands</Button>
-          </Link>
-        </div>
-      </div>
-    )
+    notFound()
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <section className="bg-white border-b">
-        <div className="container mx-auto px-4 py-8">
-          <div className="flex items-center justify-between mb-6">
-            <Link href="/commands">
-              <Button variant="ghost" size="sm">
-                <ArrowLeft className="w-4 h-4 mr-2" />
-                Back to Commands
-              </Button>
+    <div className="container mx-auto px-4 py-8">
+      <div className="max-w-4xl mx-auto">
+        {/* Back Button */}
+        <div className="mb-8">
+          <Button variant="ghost" asChild className="mb-4">
+            <Link href="/commands" className="flex items-center gap-2">
+              <ArrowLeft className="w-4 h-4" />
+              Back to Commands
             </Link>
-            <div className="flex items-center gap-2">
-              <Button variant="outline" size="sm">
-                <Share className="w-4 h-4 mr-2" />
-                Share
-              </Button>
-            </div>
-          </div>
-
-          <div className="flex items-start justify-between">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900 mb-2">{command.name}</h1>
-              <div className="flex items-center gap-4 text-sm text-gray-600">
-                <div className="flex items-center gap-1">
-                  <Eye className="w-4 h-4" />
-                  <span>{command.views} views</span>
-                </div>
-                <div className="flex items-center gap-1">
-                  <Heart className="w-4 h-4" />
-                  <span>{command.likes} likes</span>
-                </div>
-                <Badge variant="secondary">{command.category}</Badge>
-              </div>
-            </div>
-          </div>
+          </Button>
         </div>
-      </section>
 
-      {/* Command Export Card */}
-      <section className="py-12">
-        <div className="container mx-auto px-4">
-          <CommandExportCard command={command} />
-        </div>
-      </section>
+        {/* Command Export Card */}
+        <CommandExportCard command={command} />
+      </div>
     </div>
   )
 }

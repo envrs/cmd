@@ -6,19 +6,19 @@ export function Footer() {
     <footer className="border-t bg-gray-50">
       <div className="container mx-auto px-4 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-          {/* Brand */}
-          <div className="col-span-1 md:col-span-2">
-            <Link href="/" className="flex items-center gap-2 font-bold text-xl mb-4">
+          {/* Logo and Description */}
+          <div className="md:col-span-2">
+            <div className="flex items-center gap-2 mb-4">
               <div className="w-8 h-8 bg-gray-900 rounded-lg flex items-center justify-center">
                 <Terminal className="w-5 h-5 text-white" />
               </div>
-              Commands & Brewfiles
-            </Link>
+              <span className="font-bold text-xl">Commands</span>
+            </div>
             <p className="text-gray-600 max-w-md">
-              The ultimate platform for terminal commands and Homebrew collections. Streamline your development workflow
-              with community-driven tools.
+              Discover and share useful terminal commands and Homebrew package collections. Built by developers, for
+              developers.
             </p>
-            <div className="flex items-center gap-4 mt-6">
+            <div className="flex items-center gap-4 mt-4">
               <Link href="https://github.com" className="text-gray-400 hover:text-gray-600">
                 <Github className="w-5 h-5" />
               </Link>
@@ -28,71 +28,63 @@ export function Footer() {
             </div>
           </div>
 
-          {/* Product */}
+          {/* Quick Links */}
           <div>
-            <h3 className="font-semibold text-gray-900 mb-4">Product</h3>
-            <ul className="space-y-3">
+            <h3 className="font-semibold text-gray-900 mb-4">Quick Links</h3>
+            <ul className="space-y-2">
               <li>
                 <Link href="/commands" className="text-gray-600 hover:text-gray-900">
-                  Commands
+                  Browse Commands
                 </Link>
               </li>
               <li>
                 <Link href="/brewfiles" className="text-gray-600 hover:text-gray-900">
-                  Brewfiles
+                  View Brewfiles
                 </Link>
               </li>
               <li>
-                <Link href="/showcase" className="text-gray-600 hover:text-gray-900">
-                  Showcase
+                <Link href="/categories" className="text-gray-600 hover:text-gray-900">
+                  Categories
                 </Link>
               </li>
               <li>
-                <Link href="/pricing" className="text-gray-600 hover:text-gray-900">
-                  Pricing
+                <Link href="/about" className="text-gray-600 hover:text-gray-900">
+                  About
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Resources */}
+          {/* Support */}
           <div>
-            <h3 className="font-semibold text-gray-900 mb-4">Resources</h3>
-            <ul className="space-y-3">
+            <h3 className="font-semibold text-gray-900 mb-4">Support</h3>
+            <ul className="space-y-2">
               <li>
                 <Link href="/docs" className="text-gray-600 hover:text-gray-900">
                   Documentation
                 </Link>
               </li>
               <li>
-                <Link href="/blog" className="text-gray-600 hover:text-gray-900">
-                  Blog
+                <Link href="/help" className="text-gray-600 hover:text-gray-900">
+                  Help Center
                 </Link>
               </li>
               <li>
-                <Link href="/support" className="text-gray-600 hover:text-gray-900">
-                  Support
+                <Link href="/contact" className="text-gray-600 hover:text-gray-900">
+                  Contact Us
                 </Link>
               </li>
               <li>
-                <Link href="/changelog" className="text-gray-600 hover:text-gray-900">
-                  Changelog
+                <Link href="/feedback" className="text-gray-600 hover:text-gray-900">
+                  Feedback
                 </Link>
               </li>
             </ul>
           </div>
         </div>
 
-        <div className="border-t mt-12 pt-8 flex flex-col md:flex-row justify-between items-center">
-          <p className="text-gray-600 text-sm">© 2024 Commands & Brewfiles. All rights reserved.</p>
-          <div className="flex items-center gap-6 mt-4 md:mt-0">
-            <Link href="/privacy" className="text-gray-600 hover:text-gray-900 text-sm">
-              Privacy Policy
-            </Link>
-            <Link href="/terms" className="text-gray-600 hover:text-gray-900 text-sm">
-              Terms of Service
-            </Link>
-          </div>
+        <div className="border-t mt-8 pt-8 text-center text-gray-600">
+          <p>&copy; 2024 Commands. All rights reserved.</p>
         </div>
       </div>
     </footer>

@@ -1,152 +1,207 @@
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+"use client"
+
+import { useState, useEffect, useMemo } from "react"
+import { SearchBox } from "@/components/search/SearchBox"
+import { SearchResults } from "@/components/search/SearchResults"
+import { BulkExportButton } from "@/components/bulk-export/BulkExportButton"
+import { ImportButton } from "@/components/import/ImportButton"
 import { Badge } from "@/components/ui/badge"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Search, Filter, Download, Star, Package } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { X, Star } from "lucide-react"
+import { getAllBrewfiles, addBrewfiles } from "@/lib/data-store"
+import type { Brewfile } from "@/lib/data-store"
 
 export default function BrewfilesPage() {
-  const brewfiles = [
-    {
-      id: "1",
-      name: "Web Development Essentials",
-      description: "Complete setup for modern web development with Node.js, React, and essential tools",
-      packages: ["node", "git", "vscode", "chrome", "docker"],
-      category: "Web Development",
-      downloads: 2340,
-      stars: 156,
-    },
-    {
-      id: "2",
-      name: "Data Science Stack",
-      description: "Python, Jupyter, and data analysis tools for data scientists and researchers",
-      packages: ["python", "jupyter", "pandas", "numpy", "matplotlib"],
-      category: "Data Science",
-      downloads: 1890,
-      stars: 134,
-    },
-    {
-      id: "3",
-      name: "DevOps Toolkit",
-      description: "Essential tools for DevOps engineers including Docker, Kubernetes, and monitoring",
-      packages: ["docker", "kubectl", "terraform", "ansible", "prometheus"],
-      category: "DevOps",
-      downloads: 1567,
-      stars: 98,
-    },
-  ]
+  const [brewfiles, setBrewfiles] = useState<Brewfile[]>([])
+  const [searchQuery, setSearchQuery] = useState("")
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
+  const [showFeaturedOnly, setShowFeaturedOnly] = useState(false)
+  const [isLoading, setIsLoading] = useState(true)
 
-  return (
-    <div className="min-h-screen bg-white">
-      {/* Header */}
-      <section className="border-b bg-gray-50/50">
-        <div className="container mx-auto px-4 py-12">
-          <div className="max-w-4xl mx-auto text-center">
-            <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">Brewfile Collections</h1>
-            <p className="text-xl text-gray-600 mb-8">
-              Curated Homebrew package collections for different development environments and workflows.
-            </p>
+  useEffect(() => {
+    const loadBrewfiles = async () => {
+      try {
+        const data = await getAllBrewfiles()
+        setBrewfiles(data)
+      } catch (error) {
+        console.error("Failed to load brewfiles:", error)
+      } finally {
+        setIsLoading(false)
+      }
+    }
 
-            {/* Search */}
-            <div className="flex flex-col sm:flex-row gap-4 max-w-2xl mx-auto">
-              <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
-                <Input
-                  placeholder="Search brewfiles..."
-                  className="pl-10 h-12 text-lg bg-white border-gray-200 focus:border-blue-500"
-                />
-              </div>
-              <Button variant="outline" size="lg" className="bg-white">
-                <Filter className="w-4 h-4 mr-2" />
-                Filters
-              </Button>
-            </div>
+    loadBrewfiles()
+  }, [])
 
-            {/* Categories */}
-            <div className="flex flex-wrap gap-2 justify-center mt-8">
-              <Badge variant="secondary" className="cursor-pointer hover:bg-gray-200">
-                All
-              </Badge>
-              <Badge variant="outline" className="cursor-pointer hover:bg-gray-50">
-                Web Development
-              </Badge>
-              <Badge variant="outline" className="cursor-pointer hover:bg-gray-50">
-                Data Science
-              </Badge>
-              <Badge variant="outline" className="cursor-pointer hover:bg-gray-50">
-                DevOps
-              </Badge>
-              <Badge variant="outline" className="cursor-pointer hover:bg-gray-50">
-                Mobile
-              </Badge>
-            </div>
-          </div>
-        </div>
-      </section>
+  const categories = useMemo(() => {
+    const cats = Array.from(new Set(brewfiles.map((bf) => bf.category)))
+    return cats.sort()
+  }, [brewfiles])
 
-      {/* Brewfiles List */}
-      <section className="py-12">
-        <div className="container mx-auto px-4">
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {brewfiles.map((brewfile) => (
-              <Card key={brewfile.id} className="group hover:shadow-lg transition-all duration-300">
-                <CardHeader className="pb-3">
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1">
-                      <CardTitle className="text-lg font-semibold mb-1 group-hover:text-blue-600 transition-colors">
-                        {brewfile.name}
-                      </CardTitle>
-                      <Badge variant="secondary" className="text-xs">
-                        {brewfile.category}
-                      </Badge>
-                    </div>
-                    <Package className="w-5 h-5 text-gray-400" />
-                  </div>
-                  <p className="text-sm text-gray-600 mt-2">{brewfile.description}</p>
-                </CardHeader>
+  const filteredBrewfiles = useMemo(() => {
+    let filtered = brewfiles
 
-                <CardContent className="space-y-4">
-                  {/* Package Count */}
-                  <div className="text-sm text-gray-600">
-                    <span className="font-medium">{brewfile.packages.length} packages</span> included
-                  </div>
+    // Apply search filter
+    if (searchQuery.trim()) {
+      const query = searchQuery.toLowerCase()
+      filtered = filtered.filter(
+        (brewfile) =>
+          brewfile.name.toLowerCase().includes(query) ||
+          brewfile.description.toLowerCase().includes(query) ||
+          brewfile.author.toLowerCase().includes(query) ||
+          brewfile.packages.some((pkg) => pkg.toLowerCase().includes(query)) ||
+          brewfile.tags.some((tag) => tag.toLowerCase().includes(query)),
+      )
+    }
 
-                  {/* Sample Packages */}
-                  <div className="flex flex-wrap gap-1">
-                    {brewfile.packages.slice(0, 3).map((pkg) => (
-                      <Badge key={pkg} variant="outline" className="text-xs">
-                        {pkg}
-                      </Badge>
-                    ))}
-                    {brewfile.packages.length > 3 && (
-                      <Badge variant="outline" className="text-xs">
-                        +{brewfile.packages.length - 3} more
-                      </Badge>
-                    )}
-                  </div>
+    // Apply category filter
+    if (selectedCategory) {
+      filtered = filtered.filter((brewfile) => brewfile.category === selectedCategory)
+    }
 
-                  {/* Stats and Actions */}
-                  <div className="flex items-center justify-between pt-2">
-                    <div className="flex items-center gap-4 text-sm text-gray-500">
-                      <div className="flex items-center gap-1">
-                        <Download className="w-4 h-4" />
-                        <span>{brewfile.downloads}</span>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <Star className="w-4 h-4" />
-                        <span>{brewfile.stars}</span>
-                      </div>
-                    </div>
-                    <Button size="sm" className="bg-green-600 hover:bg-green-700">
-                      <Download className="w-4 h-4 mr-1" />
-                      Install
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
+    // Apply featured filter
+    if (showFeaturedOnly) {
+      filtered = filtered.filter((brewfile) => brewfile.featured)
+    }
+
+    return filtered
+  }, [brewfiles, searchQuery, selectedCategory, showFeaturedOnly])
+
+  const handleCategoryClick = (category: string) => {
+    setSelectedCategory(selectedCategory === category ? null : category)
+  }
+
+  const clearFilters = () => {
+    setSearchQuery("")
+    setSelectedCategory(null)
+    setShowFeaturedOnly(false)
+  }
+
+  if (isLoading) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <div className="animate-pulse space-y-6">
+          <div className="h-8 bg-gray-200 rounded w-1/4"></div>
+          <div className="h-10 bg-gray-200 rounded"></div>
+          <div className="flex gap-2">
+            {[...Array(5)].map((_, i) => (
+              <div key={i} className="h-6 bg-gray-200 rounded w-16"></div>
             ))}
           </div>
         </div>
-      </section>
+      </div>
+    )
+  }
+
+  return (
+    <div className="container mx-auto px-4 py-8">
+      <div className="space-y-6">
+        {/* Header */}
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Brewfiles</h1>
+            <p className="text-gray-600 dark:text-gray-400 mt-2">
+              Curated collections of Homebrew packages for different development setups
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <ImportButton
+              type="brewfiles"
+              onImportComplete={async (data) => {
+                if (data.brewfiles) {
+                  await addBrewfiles(data.brewfiles)
+                  // Refresh the brewfiles list
+                  const updatedBrewfiles = await getAllBrewfiles()
+                  setBrewfiles(updatedBrewfiles)
+                }
+              }}
+              className="hidden sm:flex"
+            />
+            <BulkExportButton
+              type="brewfiles"
+              brewfiles={brewfiles}
+              filteredBrewfiles={filteredBrewfiles}
+              className="hidden sm:flex"
+            />
+          </div>
+        </div>
+
+        {/* Search */}
+        <SearchBox onSearch={setSearchQuery} placeholder="Search brewfiles..." />
+
+        {/* Filters */}
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300">Filters</h3>
+            {(selectedCategory || searchQuery || showFeaturedOnly) && (
+              <Button variant="ghost" size="sm" onClick={clearFilters}>
+                <X className="w-4 h-4 mr-1" />
+                Clear filters
+              </Button>
+            )}
+          </div>
+
+          {/* Featured Toggle */}
+          <div className="flex items-center gap-2">
+            <Badge
+              variant={showFeaturedOnly ? "default" : "secondary"}
+              className="cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-700"
+              onClick={() => setShowFeaturedOnly(!showFeaturedOnly)}
+            >
+              <Star className="w-3 h-3 mr-1" />
+              Featured Only
+            </Badge>
+          </div>
+
+          {/* Categories */}
+          <div className="flex flex-wrap gap-2">
+            {categories.map((category) => (
+              <Badge
+                key={category}
+                variant={selectedCategory === category ? "default" : "secondary"}
+                className="cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-700"
+                onClick={() => handleCategoryClick(category)}
+              >
+                {category}
+              </Badge>
+            ))}
+          </div>
+        </div>
+
+        {/* Active Filters */}
+        {(searchQuery || selectedCategory || showFeaturedOnly) && (
+          <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+            <span>Active filters:</span>
+            {searchQuery && <Badge variant="outline">Search: "{searchQuery}"</Badge>}
+            {selectedCategory && <Badge variant="outline">Category: {selectedCategory}</Badge>}
+            {showFeaturedOnly && <Badge variant="outline">Featured Only</Badge>}
+          </div>
+        )}
+
+        {/* Mobile Export Button */}
+        <div className="sm:hidden space-y-2">
+          <ImportButton
+            type="brewfiles"
+            onImportComplete={async (data) => {
+              if (data.brewfiles) {
+                await addBrewfiles(data.brewfiles)
+                const updatedBrewfiles = await getAllBrewfiles()
+                setBrewfiles(updatedBrewfiles)
+              }
+            }}
+            className="w-full"
+          />
+          <BulkExportButton
+            type="brewfiles"
+            brewfiles={brewfiles}
+            filteredBrewfiles={filteredBrewfiles}
+            className="w-full"
+          />
+        </div>
+
+        {/* Results */}
+        <SearchResults commands={[]} brewfiles={filteredBrewfiles} query={searchQuery} isLoading={false} />
+      </div>
     </div>
   )
 }
